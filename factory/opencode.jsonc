@@ -21,7 +21,8 @@
       // Presets (copy the modelIDs into the roles below; run check-models after):
       //   budget   strong deepseek/deepseek-v4-pro · coder deepseek/deepseek-v4-flash
       //            reviewer moonshotai/kimi-k3.1-pro · fast openai/gpt-6-luna
-      //   default  (below) foreman DeepSeek V4.1 Flash 1017 · strong DeepSeek V4 Pro · coder DeepSeek V4.1 Flash 1017
+      //   default  (below) foreman DeepSeek V4 Flash · strong DeepSeek V4 Pro · coder DeepSeek V4 Flash
+      //            (V4 Flash over V4.1 Flash 1017: ~6-10x faster per call; V4.1 is cheaper at $0.02/$0.20 but slow)
       //            · reviewer DeepSeek V4 Pro · fast Haiku 5.5
       //   Presets list strong/coder/reviewer/fast; set `foreman` to the preset's strong model for the old behaviour.
       //            Note: reviewer is the same family as the coder here (cost choice); for a stricter
@@ -33,9 +34,9 @@
       //   Rule: the reviewer must come from a different family than the coder.
       "models": {
         // ── Roles: the agents use these. Change a role by editing its modelID. ──
-        "foreman": { "modelID": "deepseek/deepseek-v4.1-flash-1017", "name": "Foreman: orchestration, the most tokens, so a cheap model (DeepSeek V4.1 Flash 1017)" },
+        "foreman": { "modelID": "deepseek/deepseek-v4-flash", "name": "Foreman: orchestration, many turns, so a cheap and fast model (DeepSeek V4 Flash) · $0.09/$0.18" },
         "strong": { "modelID": "deepseek/deepseek-v4-pro", "name": "Strong: spec, plan, architecture (DeepSeek V4 Pro) · $0.77/$1.59" },
-        "coder": { "modelID": "deepseek/deepseek-v4.1-flash-1017", "name": "Coder: cheap builder (DeepSeek V4.1 Flash 1017)" },
+        "coder": { "modelID": "deepseek/deepseek-v4-flash", "name": "Coder: cheap, fast builder (DeepSeek V4 Flash) · $0.09/$0.18" },
         "coder-fallback": { "modelID": "qwen/qwen3-coder-next", "name": "Coder fallback, other provider (Qwen3 Coder Next) · $0.12/$0.80" },
         "reviewer": { "modelID": "deepseek/deepseek-v4-pro", "name": "Reviewer (DeepSeek V4 Pro) · $0.77/$1.59" },
         "fast": { "modelID": "anthropic/claude-haiku-5.5", "name": "Fast: prototypes, pitch, compaction (Claude Haiku 5.5) · $0.10/$0.50" },
@@ -58,7 +59,7 @@
         // DeepSeek
         "deepseek-pro": { "modelID": "deepseek/deepseek-v4-pro", "name": "DeepSeek V4 Pro · $0.77/$1.59 per 1M" },
         "deepseek-flash": { "modelID": "deepseek/deepseek-v4-flash", "name": "DeepSeek V4 Flash · $0.09/$0.18 per 1M" },
-        "deepseek-flash-41": { "modelID": "deepseek/deepseek-v4.1-flash-1017", "name": "DeepSeek V4.1 Flash 1017" },
+        "deepseek-flash-41": { "modelID": "deepseek/deepseek-v4.1-flash-1017", "name": "DeepSeek V4.1 Flash 1017 · $0.02/$0.20 per 1M" },
         // Moonshot Kimi
         "kimi": { "modelID": "moonshotai/kimi-k3.1-pro", "name": "Kimi K3.1 Pro · $0.25/$8.8 per 1M" },
         "kimi-code": { "modelID": "moonshotai/kimi-k2.7-code", "name": "Kimi K2.7 Code · $0.63/$3.5 per 1M" },
