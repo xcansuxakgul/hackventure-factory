@@ -1,0 +1,24 @@
+{
+  "model": "typesafe/jev-1.13",
+  "state": {
+    "invoice": { "number": "ABC2026000123", "supplier": "Demir Çelik A.Ş.", "date": "2026-12-10", "amount_try": 48750.00, "description": "Pres-3 kalıp bakımı ve yedek parça" },
+    "supplier_history": { "invoices_last_12_months": 14, "median_amount_try": 12400.00, "last_invoice": { "number": "ABC2026000119", "amount_try": 48750.00, "date": "2026-12-03" } }
+  },
+  "questions": {
+    "duplicate": {
+      "type": "noul",
+      "instructions": "Is this invoice likely a duplicate of a recent invoice from the same supplier?",
+      "criteria": { "true": "same supplier, same or nearly same amount and description within a few weeks", "false": "a separate, legitimate invoice" }
+    },
+    "category": {
+      "type": "choice",
+      "instructions": "Pick the expense category for this invoice.",
+      "criteria": { "maintenance": "machine, tool or spare part work", "raw_material": "steel, plastic or other production input", "services": "consulting, cleaning, logistics", "other": "none of the above or unclear" }
+    },
+    "risk": {
+      "type": "score",
+      "instructions": "Rate the payment risk of approving this invoice without a second check.",
+      "criteria": ["low: pay in the normal run", "medium: a second person should look", "high: hold the payment and contact the supplier"]
+    }
+  }
+}

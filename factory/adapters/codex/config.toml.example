@@ -1,0 +1,20 @@
+# Codex + Eachlabs (optional). Codex ignores providers in project config,
+# so this goes in your USER config: ~/.codex/config.toml
+#
+# Codex talks to providers with the OpenAI Responses API. This only works if the
+# Eachlabs router serves /v1/responses. Check first:
+#   node .factory/scripts/check-models.mjs --responses
+# If that fails, use Codex with its default OpenAI sign-in instead.
+
+model_provider = "eachlabs"
+model = "openai-responses/gpt-5.2-codex"  # Eachlabs serves the Responses API for openai-responses/* models
+
+[model_providers.eachlabs]
+name = "Eachlabs LLM Router"
+base_url = "https://api.eachlabs.ai/v1"
+env_key = "EACHLABS_API_KEY"
+wire_api = "responses"
+
+# Trust this project so Codex loads .codex/agents and .codex/hooks.json:
+# [projects."/absolute/path/to/your/project"]
+# trust_level = "trusted"

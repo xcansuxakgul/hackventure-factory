@@ -1,0 +1,14 @@
+{
+  "name": "hackventure-factory",
+  "version": "0.1.0",
+  "description": "A hackathon-sized software factory for OpenCode (and Claude Code): spec-first agents, model routing via Eachlabs, memory, reviews, platform setup and deploys.",
+  "type": "module",
+  "bin": {
+    "hackventure-factory": "bin/cli.mjs"
+  },
+  "files": ["bin", "factory"],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

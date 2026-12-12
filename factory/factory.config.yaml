@@ -1,0 +1,56 @@
+# HackVenture Software Factory: project settings
+# The `architect` picks platform/stack/deploy during /setup; the `planner` fills the checks and
+# deploy commands in its plan. The team confirms both.
+# Once building starts, the platform is LOCKED. Change it only with a DECISIONS.md entry.
+
+project:
+  name: ""                 # e.g. my-app
+  one_liner: ""            # who saves what, in one sentence
+  vertical: ""             # industry | finance
+
+platform: ""               # web | pwa | data | mobile | desktop
+stack: ""                  # nextjs | streamlit | expo | electron | static
+deploy: ""                 # vercel | render | streamlit-cloud | static-pages | expo-go | github-release | tunnel
+deploy_commands:           # the planner fills these with the exact commands for the target
+  preview: ""              # e.g. "npx vercel"
+  production: ""           # e.g. "npx vercel --prod"  (only ever run via /ship)
+  fallback: ""             # e.g. "cloudflared tunnel --url http://localhost:3000"
+ci_level: 1                # 1 = local checks only, 2 = GitHub Actions CI, 3 = CI + AI PR review
+locked: false              # set to true once /plan has run
+
+# Autonomy: how much the factory does on its own.
+#   manual    = you run each command (/prototype, /plan, /build, ...)
+#   autopilot = /autopilot runs the whole line and stops only at the human gates
+autonomy:
+  mode: autopilot
+  gates:                   # the ONLY places autopilot waits for a human
+    - prototype            # gate 1: a human picks (or rejects) a prototype
+    - release              # gate 2: a human reviews the release and runs /ship
+  limits:
+    prototypes: 2          # versions to build before gate 1
+    review_rounds: 2       # builder ↔ reviewer rounds per task before escalating
+    task_retries: 3        # attempts on the same failing error before escalating
+    max_tasks: 12          # hard stop for one run
+  preview_deploy: true     # autopilot may deploy previews; production only via /ship
+  budget_usd: 3            # COST GUARD: max Eachlabs spend per autopilot run (USD). Agents stop when reached.
+  budget_warn_at: 0.8      # warn in RUN.md and on the dashboard at 80% of the budget
+  iterate_budget_usd: 1.5  # COST GUARD for each /iterate run (adding features after the first version)
+  iterate_max_tasks: 6     # most build tasks one /iterate run may add
+  feature_freeze: ""       # e.g. "2026-12-20T15:30:00+03:00"; after it /iterate only allows small fixes
+
+# Commands the factory runs. The plugin runs `fast` after edits; gates use the rest.
+checks:
+  fast: ""                 # quick check after every edit, e.g. "npx tsc --noEmit"
+  test: ""                 # e.g. "npm test"
+  lint: ""                 # e.g. "npm run lint"
+  build: ""                # e.g. "npm run build"
+  dev: ""                  # e.g. "npm run dev"
+  url: ""                  # local URL when dev runs, e.g. "http://localhost:3000"
+  smoke_text: ""           # text the main screen must show, e.g. the app name
+
+team:                      # who plays which factory role (names or nicknames)
+  product_owner: ""        # writes specs and acceptance criteria
+  operator: ""             # runs agents, merges, keeps the line healthy
+  qa: ""                   # tries to break it, turns bugs into specs
+  data: ""                 # seed data, domain realism, demo script
+  pitch: ""                # deck and demo story

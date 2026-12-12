@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory dashboard · each::labs</title>
+<style>
+  /* each::labs design system, builders (dark) theme. Tokens copied from tokens.css. */
+  @font-face { font-family: "Inter"; src: url("/assets/Inter-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Geist Mono"; src: url("/assets/GeistMono-latin-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root {
+    --bg-page: #000000; --bg-elevated: #0a0a0a; --bg-surface: #ffffff0a; --bg-surface-hover: #ffffff14; --bg-glass: #ffffff1a;
+    --bg-accent: #ff3c15; --bg-accent-subtle: #b22a0f;
+    --text-primary: #ffffff; --text-secondary: #ffffff99; --text-tertiary: #ffffff78; --text-accent: #ff3c15; --text-on-accent: #ffffff;
+    --border-default: #ffffff1a; --border-strong: #ffffff3d; --border-accent: #ff3c15; --grid-line: #ffffff0e;
+    --status-success: #4fd486; --status-warning: #ffd45c; --status-error: #f27c84;
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background-color: var(--bg-page);
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--text-primary); font: 400 16px/1.5 var(--font-sans); -webkit-font-smoothing: antialiased;
+    display: grid; grid-template-rows: auto auto auto auto 1fr; grid-template-columns: minmax(0, 1fr);
+    min-height: 100vh; overflow-x: hidden;
+  }
+  .mono { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em; font-size: 12px; line-height: 1.2; }
+  .wrap { padding: 0 32px; }
+
+  /* Header: el-nav */
+  .nav { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 32px; border-bottom: 1px solid var(--border-default); background: var(--bg-page); }
+  .nav img { height: 18px; display: block; }
+  .nav .x { color: var(--text-tertiary); }
+  .nav .event { color: var(--text-secondary); }
+  .nav .end { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+  .clock { font: 400 20px/1 var(--font-sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .elapsed { color: var(--text-tertiary); }
+
+  /* Tag */
+  .tag { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-accent); color: var(--text-on-accent);
+    font: 500 11px/1.2 var(--font-mono); letter-spacing: .03em; text-transform: uppercase; padding: 3px 6px; white-space: nowrap; }
+  .tag::before { content: ""; width: 4px; height: 4px; background: currentColor; flex: none; }
+  .tag.quiet { background: var(--bg-glass); color: var(--text-primary); }
+  .tag.quiet::before { background: var(--bg-accent); }
+
+  /* Title */
+  .hero { display: flex; align-items: flex-end; gap: 24px; padding-top: 20px; padding-bottom: 6px; }
+  .hero h1 { margin: 0; font: 400 40px/1.1 var(--font-sans); letter-spacing: -.03em; white-space: nowrap; }
+  .hero p { margin: 0 0 4px; color: var(--text-secondary); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+  /* The production line: frames wired together */
+  .line { position: relative; display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 10px; padding-top: 30px; }
+  .line::before { content: ""; position: absolute; left: 0; right: 0; top: calc(30px + 46px); height: 1px; background: var(--border-strong); }
+  .st { position: relative; min-width: 0; height: 92px; padding: 12px 6px 10px; text-align: center; background: var(--bg-elevated);
+    border: 1px solid var(--border-default); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .st svg { width: 24px; height: 24px; stroke: var(--text-primary); stroke-width: 1.5; stroke-linecap: square; fill: none; flex: none; }
+  .st .nm { font-size: 14px; line-height: 1.2; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .st .who { font: 400 10px/1.3 var(--font-mono); letter-spacing: .03em; text-transform: uppercase; color: var(--text-tertiary);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .st .tag { position: absolute; left: -1px; top: 0; transform: translateY(-100%); max-width: 200px; overflow: hidden; }
+  .st .node { position: absolute; width: 8px; height: 8px; background: var(--bg-accent); top: 42px; }
+  .st .node.l { left: -5px; } .st .node.r { right: -5px; }
+  .st.done { background: var(--bg-page); }
+  .st.done svg { stroke: var(--text-tertiary); }
+  .st.done .nm { color: var(--text-tertiary); }
+  .st.done .who { color: var(--status-success); }
+  .st.active { border-color: var(--border-accent); background: #ff3c1514; }
+  .st.active svg { stroke: var(--text-accent); }
+  .st.active .who { color: var(--text-primary); }
+  .st.active::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 30%; background: var(--bg-accent); animation: scan 1.8s var(--ease) infinite; }
+  @keyframes scan { 0% { left: 0; } 50% { left: 70%; } 100% { left: 0; } }
+  .st.gate { border-style: dashed; border-color: var(--border-strong); }
+  .st.gate.passed { border-color: var(--border-default); background: var(--bg-page); }
+  .st.gate.passed svg { stroke: var(--text-tertiary); }
+  .st.gate.passed .nm { color: var(--text-tertiary); }
+  .st.gate.passed .who { color: var(--status-success); }
+  .st.gate.waiting { border: 1px solid var(--status-warning); animation: wait 1.6s ease-in-out infinite; }
+  .st.gate.waiting svg { stroke: var(--status-warning); }
+  .st.gate.waiting .who { color: var(--status-warning); }
+  @keyframes wait { 50% { background: #ffd45c1f; } }
+  @media (prefers-reduced-motion: reduce) { .st.active::after, .st.gate.waiting { animation: none; } }
+
+  /* Banner */
+  .banner { display: none; margin-top: 18px; padding: 12px 16px; background: var(--bg-elevated); border: 1px solid; align-items: baseline; gap: 14px; }
+  .banner.show { display: flex; }
+  .banner.gate { border-color: var(--status-warning); }
+  .banner.esc { border-color: var(--status-error); }
+  .banner .what { font: 400 20px/1.25 var(--font-sans); letter-spacing: -.02em; }
+  .banner .how { color: var(--text-secondary); font-size: 15px; }
+  .banner .mono { flex: none; }
+  .banner.gate .mono { color: var(--status-warning); }
+  .banner.esc .mono { color: var(--status-error); }
+
+  /* Panels */
+  main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 22px 32px 24px; min-height: 0; }
+  .card { background: var(--bg-elevated); border: 1px solid var(--border-default); padding: 16px 20px; min-height: 0; overflow: hidden; }
+  .eyebrow { color: var(--text-tertiary); margin: 0 0 12px; display: flex; justify-content: space-between; gap: 8px; }
+  .eyebrow + * { margin-top: 0; }
+  .sep { border: 0; border-top: 1px solid var(--border-default); margin: 16px 0 14px; }
+  .big { font: 400 48px/1 var(--font-sans); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .big small { font-size: 18px; letter-spacing: -.015em; color: var(--text-secondary); }
+  .meter { position: relative; height: 8px; background: var(--bg-surface-hover); margin: 14px 0 10px; }
+  .meter i { position: absolute; left: 0; top: 0; bottom: 0; transition: width .24s var(--ease); }
+  .meter b { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--text-secondary); }
+  .status { display: inline-flex; align-items: center; gap: 8px; }
+  .status::before { content: ""; width: 6px; height: 6px; background: currentColor; flex: none; }
+  .ok { color: var(--status-success); } .bad { color: var(--status-error); } .warn { color: var(--status-warning); } .na { color: var(--text-tertiary); }
+  .muted { color: var(--text-tertiary); font-size: 13px; }
+  .rows { display: grid; gap: 9px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; }
+  .row .k { color: var(--text-secondary); }
+  .row .mono { font-size: 12px; }
+  .url { font: 400 18px/1.3 var(--font-sans); letter-spacing: -.015em; word-break: break-all; }
+  ul.log { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; line-height: 1.4; }
+  ul.log li { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  ul.log li:first-child { color: var(--text-primary); }
+  ul.log .t { font: 400 11px/1 var(--font-mono); letter-spacing: .03em; color: var(--text-tertiary); margin-right: 8px; }
+  .frame { position: relative; margin-top: 30px; border: 1px solid var(--border-accent); display: none; }
+  .frame img { display: block; width: 100%; max-height: 150px; object-fit: cover; object-position: top; }
+  .frame .tag { position: absolute; left: -1px; top: 0; transform: translateY(-100%); }
+  .empty { grid-column: 1 / -1; padding: 80px 0; text-align: center; }
+  .empty h2 { font: 400 40px/1.1 var(--font-sans); letter-spacing: -.03em; margin: 0 0 16px; }
+  .empty p { color: var(--text-secondary); margin: 0; }
+  .empty code { font-family: var(--font-mono); color: var(--text-primary); }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <img src="/assets/eachlabs-wordmark-on-dark.svg" alt="each::labs">
+    <span class="mono x">×</span>
+    <span class="mono event">HackVenture software factory</span>
+    <div class="end">
+      <span class="tag quiet" id="mode">Autopilot</span>
+      <span class="mono elapsed" id="elapsed"></span>
+      <span class="clock" id="clock">--:--</span>
+    </div>
+  </nav>
+
+  <section class="wrap hero">
+    <h1 id="project">Factory</h1>
+    <p id="idea"></p>
+  </section>
+
+  <section class="wrap"><div class="line" id="line"></div></section>
+
+  <section class="wrap"><div class="banner" id="banner"></div></section>
+
+  <main id="main">
+    <div class="card">
+      <div class="eyebrow mono"><span>Run log</span></div>
+      <ul class="log" id="log"></ul>
+      <hr class="sep">
+      <div class="eyebrow mono"><span>Commits</span></div>
+      <ul class="log" id="commits"></ul>
+    </div>
+    <div class="card">
+      <div class="eyebrow mono"><span>Cost guard</span><span id="checked"></span></div>
+      <div class="big" id="spent">–</div>
+      <div class="meter" aria-hidden="true"><i id="meter"></i><b id="warnmark"></b></div>
+      <div id="coststatus"></div>
+      <div class="muted" id="balance"></div>
+      <hr class="sep">
+      <div class="eyebrow mono"><span>Quality checks</span><span id="checksat"></span></div>
+      <div class="rows" id="checks"></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow mono"><span>Preview</span></div>
+      <div class="url" id="url">–</div>
+      <hr class="sep">
+      <div class="eyebrow mono"><span>Demo check</span><span id="demoat"></span></div>
+      <div class="rows" id="demo"></div>
+      <div class="frame" id="frame"><span class="tag">Latest · demo</span><img id="shot" alt="Latest demo screenshot"></div>
+    </div>
+  </main>
+
+<script>
+// 24px line icons, 1.5px stroke, square caps (each::labs icon style).
+const I = {
+  discover: '<circle cx="10.5" cy="10.5" r="6.75"/><path d="M15.5 15.5L21 21"/>',
+  prototypes: '<path d="M3.75 7.75h12.5v12.5H3.75z"/><path d="M7.75 3.75h12.5v12.5"/>',
+  gate: '<circle cx="12" cy="7" r="3.25"/><path d="M5 20.25c.6-3.9 3.3-6 7-6s6.4 2.1 7 6"/>',
+  spec: '<path d="M5.75 3.75h9l3.5 3.5v13H5.75z"/><path d="M9 11h6M9 14.5h6M9 18h3.5"/>',
+  setup: '<path d="M3.75 3.75h7v7h-7zM13.25 3.75h7v7h-7zM3.75 13.25h7v7h-7zM13.25 13.25h7v7h-7z"/>',
+  seed: '<ellipse cx="12" cy="6" rx="7.25" ry="2.5"/><path d="M4.75 6v12c0 1.4 3.2 2.5 7.25 2.5s7.25-1.1 7.25-2.5V6M4.75 12c0 1.4 3.2 2.5 7.25 2.5s7.25-1.1 7.25-2.5"/>',
+  plan: '<path d="M8.5 6.25h11.75M8.5 12h11.75M8.5 17.75h11.75M3.75 5.5h1.5v1.5h-1.5zM3.75 11.25h1.5v1.5h-1.5zM3.75 17h1.5v1.5h-1.5z"/>',
+  build: '<circle cx="12" cy="6" r="2.75"/><circle cx="6" cy="18" r="2.75"/><circle cx="18" cy="18" r="2.75"/><path d="M12 9v3M12 12H6v3M12 12h6v3"/>',
+  verify: '<path d="M3.75 3.75h16.5v16.5H3.75z"/><path d="M7.75 12.25l3 3 5.5-6.5"/>',
+  preview: '<path d="M1.75 11.75H6L9 3.5l6 17.25 3-9h4.25"/>',
+  release: '<path d="M3.75 7.5L12 3.75l8.25 3.75v9L12 20.25 3.75 16.5z"/><path d="M3.75 7.5L12 11.25l8.25-3.75M12 11.25v9"/>',
+  ship: '<path d="M6.5 17.5L17.5 6.5M8.75 6.5h8.75v8.75"/>',
+};
+const STATIONS = [
+  { n: 0, i: "discover", nm: "Discover", agents: "strategist" },
+  { n: 1, i: "prototypes", nm: "Prototypes", agents: "prototyper" },
+  { gate: 1, i: "gate", nm: "Gate 1", sub: "Pick prototype" },
+  { n: 2, i: "spec", nm: "Spec", agents: "planner" },
+  { n: 3, i: "setup", nm: "Setup", agents: "architect" },
+  { n: 4, i: "seed", nm: "Seed data", agents: "pitch" },
+  { n: 5, i: "plan", nm: "Plan", agents: "planner" },
+  { n: 6, i: "build", nm: "Build", agents: "build ⇄ review" },
+  { n: 7, i: "verify", nm: "Verify", agents: "checks" },
+  { n: 8, i: "preview", nm: "Preview", agents: "deploy" },
+  { n: 9, i: "release", nm: "Release", agents: "demo check" },
+  { gate: 2, i: "gate", nm: "Gate 2", sub: "Review" },
+  { ship: true, i: "ship", nm: "Shipped", agents: "production" },
+];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ago = (iso) => { if (!iso) return ""; const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+  return s < 60 ? `${Math.round(s)}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : `${Math.round(s / 3600)}h ago`; };
+const usd = (n) => (typeof n === "number" ? `$${n.toFixed(2)}` : "–");
+const pill = (cls, label) => `<span class="status mono ${cls}">${label}</span>`;
+const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+
+function render(s) {
+  const r = s.run, done = new Map(r.stages.map((x) => [x.n, x.done]));
+  $("project").textContent = s.project.name || "Factory";
+  $("idea").textContent = r.idea || s.project.oneLiner || "";
+  $("mode").textContent = /^iteration/i.test(r.stage || "") ? r.stage.split("·")[0].trim() : s.project.mode || "manual";
+
+  if (!r.exists || !r.stages.length) {
+    $("line").innerHTML = ""; $("banner").className = "banner";
+    $("main").innerHTML = '<div class="empty"><h2>No autopilot run yet.</h2><p>Start one with <code>/autopilot &lt;your idea&gt;</code></p></div>';
+    return;
+  }
+  const waiting = (r.waitingFor || "").toUpperCase();
+  const shipped = /shipped/i.test(r.stage);
+  const gate1Passed = [2, 3, 4, 5, 6, 7, 8, 9].some((n) => done.get(n)) || waiting.includes("GATE 2") || shipped;
+  const firstOpen = r.stages.find((x) => !x.done)?.n;
+  const recent = s.activity && Date.now() - Date.parse(s.activity.at) < 90_000 ? s.activity : null;
+
+  $("line").innerHTML = STATIONS.map((st) => {
+    let cls = "st", who = "", extra = "";
+    if (st.gate) {
+      cls += " gate";
+      const isWaiting = waiting.includes(`GATE ${st.gate}`);
+      const passed = st.gate === 1 ? gate1Passed : shipped;
+      cls += isWaiting ? " waiting" : passed ? " passed" : "";
+      who = isWaiting ? "Your turn" : passed ? "Passed" : st.sub;
+    } else if (st.ship) {
+      cls += shipped ? " done" : ""; who = shipped ? "Live" : st.agents;
+    } else {
+      const isDone = done.get(st.n);
+      const isActive = !isDone && !waiting && st.n === firstOpen;
+      cls += isDone ? " done" : isActive ? " active" : "";
+      who = isDone ? "Done" : st.agents;
+      if (isActive) {
+        const label = recent ? `${recent.agent || "agent"} · ${recent.tool}` : "Working";
+        extra = `<span class="tag">${esc(label)}</span><span class="node l"></span><span class="node r"></span>`;
+        if (recent?.file) who = recent.file.split("/").pop();
+      }
+    }
+    return `<div class="${cls}" title="${esc(st.nm)}">${extra}${svg(st.i)}<div class="nm">${esc(st.nm)}</div><div class="who">${esc(who)}</div></div>`;
+  }).join("");
+
+  const b = $("banner");
+  if (waiting.includes("ESCALATION")) {
+    b.className = "banner esc show";
+    b.innerHTML = `<span class="mono status">Escalation</span><span class="what">${esc(r.escalations[0] || "The factory needs a human. See RUN.md.")}</span><span class="how">Answer with /continue</span>`;
+  } else if (waiting.includes("GATE 1")) {
+    b.className = "banner gate show";
+    b.innerHTML = '<span class="mono status">Gate 1</span><span class="what">Pick a prototype.</span><span class="how">Open prototypes/, then /continue prototypes/&lt;file&gt;.html</span>';
+  } else if (waiting.includes("GATE 2")) {
+    b.className = "banner gate show";
+    b.innerHTML = '<span class="mono status">Gate 2</span><span class="what">Review the release.</span><span class="how">Read RELEASE.md, open the preview, then /ship or /continue &lt;changes&gt;</span>';
+  } else b.className = "banner";
+
+  $("log").innerHTML = (r.log.length ? r.log : ["No log lines yet"]).map((l) => {
+    const m = l.match(/^(\d{1,2}:\d{2})\s*·\s*(.*)$/);
+    return m ? `<li><span class="t">${esc(m[1])}</span>${esc(m[2])}</li>` : `<li>${esc(l)}</li>`;
+  }).join("");
+  $("commits").innerHTML = (s.commits.length ? s.commits : ["No commits yet"]).map((l) =>
+    s.commits.length ? `<li><span class="t">${esc(l.slice(0, 7))}</span>${esc(l.slice(8))}</li>` : `<li>${esc(l)}</li>`).join("");
+
+  const c = s.cost;
+  if (c && typeof c.budget_usd === "number") {
+    const spent = c.spent_usd ?? 0, pct = Math.min(100, (spent / c.budget_usd) * 100), warnAt = c.warn_at ?? 0.8;
+    const [cls, label] = c.status === "over" ? ["bad", "Budget reached · agents stopped"]
+      : c.status === "warn" ? ["warn", `Over ${Math.round(warnAt * 100)}% of budget`]
+      : c.status === "stopped" ? ["ok", "Run finished"] : ["ok", "Within budget"];
+    $("spent").innerHTML = `${usd(spent)} <small>of ${usd(c.budget_usd)}</small>`;
+    $("meter").style.width = pct + "%";
+    $("meter").style.background = `var(--status-${cls === "bad" ? "error" : cls === "warn" ? "warning" : "success"})`;
+    $("warnmark").style.left = `${warnAt * 100}%`;
+    $("coststatus").innerHTML = pill(cls, label);
+    $("balance").textContent = `each::labs balance ${usd(c.balance_usd)}`;
+    $("checked").textContent = ago(c.checked_at);
+  } else {
+    $("spent").innerHTML = "– <small>not tracking</small>"; $("meter").style.width = "0";
+    $("coststatus").innerHTML = pill("na", "Off"); $("balance").textContent = "Starts with the autopilot run (cost.mjs start)"; $("checked").textContent = "";
+  }
+
+  const ck = s.checks?.results ?? [];
+  $("checks").innerHTML = (ck.length ? ck : [{ name: "test" }, { name: "lint" }, { name: "build" }]).map((x) => {
+    const p = x.ok === true ? pill("ok", "Pass") : x.ok === false ? pill("bad", "Fail") : pill("na", "Not run");
+    return `<div class="row"><span class="k">${esc(x.name)}</span><span>${p}</span></div>`;
+  }).join("");
+  $("checksat").textContent = s.checks?.at ? ago(s.checks.at) : "";
+
+  $("url").textContent = r.previewUrl || "Not deployed yet";
+  const d = s.demo;
+  if (d) {
+    const pm = d.pitch?.checked ? `${d.pitch.checked - d.pitch.mismatched}/${d.pitch.checked}` : "–";
+    $("demo").innerHTML = [
+      ["Steps", d.failed ? pill("bad", `${d.failed} failed`) : pill("ok", `${d.passed} passed`)],
+      ["Pitch numbers on screen", d.pitch?.mismatched ? pill("bad", pm) : pill("ok", pm)],
+      ["Issues", d.issues.length ? pill("warn", String(d.issues.length)) : pill("ok", "0")],
+    ].map(([k, v]) => `<div class="row"><span class="k">${k}</span>${v}</div>`).join("");
+    $("demoat").textContent = ago(d.at);
+    const last = d.screenshots.filter((f) => !f.includes("FAILED")).pop();
+    if (last) { $("shot").src = `/screenshots/${encodeURIComponent(last)}?t=${Date.parse(d.at)}`; $("frame").style.display = "block"; }
+  } else { $("demo").innerHTML = '<div class="muted">Not run yet (/demo-check)</div>'; $("demoat").textContent = ""; }
+
+  $("elapsed").textContent = c?.started_at ? `Run ${ago(c.started_at).replace(" ago", "")}` : "";
+}
+
+async function tick() {
+  $("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  try { render(await (await fetch("/api/state", { cache: "no-store" })).json()); } catch { /* server restarting */ }
+}
+tick(); setInterval(tick, 3000);
+</script>
+</body>
+</html>

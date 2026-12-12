@@ -1,0 +1,28 @@
+# AI PR review (ci_level 3). Needs the repo secret EACHLABS_API_KEY.
+name: ai-review
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Review with the factory reviewer model
+        run: node .factory/scripts/ai-review.mjs
+        env:
+          EACHLABS_API_KEY: ${{ secrets.EACHLABS_API_KEY }}
+          EACHLABS_SAFETY_ID: hackventure-ci-${{ github.repository_id }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.base_ref }}
+          AI_REVIEW_BLOCKING: "false"
