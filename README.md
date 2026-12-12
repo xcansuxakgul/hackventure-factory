@@ -135,7 +135,8 @@ Agents use **aliases**, defined once in `opencode.jsonc` and routed through the
 
 | Alias | Default model | Price in/out per 1M | Used by | Why |
 |---|---|---|---|---|
-| `eachlabs/strong` | DeepSeek V4 Pro | $0.77 / $1.59 | foreman, architect, planner, strategist | A wrong spec wastes every hour after it; V4 Pro keeps planning cheap |
+| `eachlabs/foreman` | DeepSeek V4.1 Flash 1017 | see Eachlabs | foreman | Orchestration resends its whole context every turn, so it uses the most tokens: keep it cheap |
+| `eachlabs/strong` | DeepSeek V4 Pro | $0.77 / $1.59 | architect, planner, strategist | A wrong spec wastes every hour after it; V4 Pro keeps planning cheap |
 | `eachlabs/coder` | DeepSeek V4.1 Flash 1017 | see Eachlabs | builder | Most tokens are spent here, so use a cheap code model |
 | `eachlabs/coder-fallback` | Qwen3 Coder Next | $0.12 / $0.80 | builder, if the coder is down | Another provider |
 | `eachlabs/reviewer` | DeepSeek V4 Pro | $0.77 / $1.59 | reviewer, CI review | Cost choice. A different family catches more of the builder's blind spots: swap in `ergo` or `kimi` for a stricter review |

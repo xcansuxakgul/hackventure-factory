@@ -34,7 +34,7 @@ messages in English.
 
 | Station | Agent | Model tier | Job |
 |---|---|---|---|
-| Orchestrate | `foreman` | strong | Runs the line, delegates, never skips a gate |
+| Orchestrate | `foreman` | foreman (cheap) | Runs the line, delegates, never skips a gate |
 | Architecture | `architect` | strong | Picks platform, stack and deploy target |
 | Spec & plan | `planner` | strong | Writes specs and task plans |
 | Build | `builder` | coder (cheap) | Implements one task at a time, test first |
@@ -47,7 +47,7 @@ Every role's full instructions live in `.factory/agents/<role>.md`. If your tool
 subagents (e.g. pi) or no foreman agent, the main session is the foreman: when a command names a
 role, read that file and work in that role until the task is done.
 
-Model tiers are aliases defined once in `opencode.jsonc` (`eachlabs/strong`, `eachlabs/coder`,
+Model tiers are aliases defined once in `opencode.jsonc` (`eachlabs/foreman`, `eachlabs/strong`, `eachlabs/coder`,
 ...). Change the real model in one place; never hard-code model IDs elsewhere.
 
 ## 2b. Autopilot

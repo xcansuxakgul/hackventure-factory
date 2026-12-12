@@ -3,7 +3,7 @@
 // including tool calling (non-streaming and streaming)? OpenCode needs both.
 //
 // Usage: EACHLABS_API_KEY=... node .factory/scripts/check-models.mjs [opencode.jsonc] [--all] [--model <key>] [--responses]
-//   (default)    test the 5 role aliases the agents use (strong, coder, coder-fallback, reviewer, fast)
+//   (default)    test the 6 role aliases the agents use (foreman, strong, coder, coder-fallback, reviewer, fast)
 //   --all        also test every model in the menu (about 50 small requests, a few cents)
 //   --model k    test one alias or model ID, e.g. --model kimi or --model amazon/ergo-1.0
 //   --responses  also test the OpenAI Responses API (needed for Codex with a custom provider)
@@ -19,9 +19,9 @@ const only = flagValue("--model");
 const cfgPath = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--model") ?? (existsSync("opencode.jsonc") ? "opencode.jsonc" : ".factory/opencode.jsonc");
 const loaded = existsSync(cfgPath)
   ? eachlabsModels(cfgPath)
-  : { baseURL: "https://api.eachlabs.ai/v1", models: { strong: "deepseek/deepseek-v4-pro", coder: "deepseek/deepseek-v4.1-flash-1017", "coder-fallback": "qwen/qwen3-coder-next", reviewer: "deepseek/deepseek-v4-pro", fast: "anthropic/claude-haiku-5.5" } };
+  : { baseURL: "https://api.eachlabs.ai/v1", models: { foreman: "deepseek/deepseek-v4.1-flash-1017", strong: "deepseek/deepseek-v4-pro", coder: "deepseek/deepseek-v4.1-flash-1017", "coder-fallback": "qwen/qwen3-coder-next", reviewer: "deepseek/deepseek-v4-pro", fast: "anthropic/claude-haiku-5.5" } };
 const { baseURL } = loaded;
-const ROLES = ["strong", "coder", "coder-fallback", "reviewer", "fast"];
+const ROLES = ["foreman", "strong", "coder", "coder-fallback", "reviewer", "fast"];
 const models = only
   ? { [only]: loaded.models[only] ?? only }
   : args.includes("--all") ? loaded.models

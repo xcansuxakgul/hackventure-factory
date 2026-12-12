@@ -102,7 +102,7 @@ const tomlLiteral = (s) => {
   if (s.includes("'''")) throw new Error("Text contains ''' and cannot be a TOML literal string");
   return `'''\n${s}'''`;
 };
-const CLAUDE_MODEL = { "eachlabs/strong": "opus", "eachlabs/coder": "sonnet", "eachlabs/reviewer": "sonnet", "eachlabs/fast": "haiku" };
+const CLAUDE_MODEL = { "eachlabs/foreman": "sonnet", "eachlabs/strong": "opus", "eachlabs/coder": "sonnet", "eachlabs/reviewer": "sonnet", "eachlabs/fast": "haiku" };
 
 // ---------- install ----------
 console.log(`Installing HackVenture Factory into ${target}\nTools: ${tools.join(", ")}${dry ? " (dry run)" : ""}\n`);

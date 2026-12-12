@@ -21,7 +21,9 @@
       // Presets (copy the modelIDs into the roles below; run check-models after):
       //   budget   strong deepseek/deepseek-v4-pro · coder deepseek/deepseek-v4-flash
       //            reviewer moonshotai/kimi-k3.1-pro · fast openai/gpt-6-luna
-      //   default  (below) DeepSeek V4 Pro · DeepSeek V4.1 Flash 1017 · DeepSeek V4 Pro (reviewer) · Haiku 5.5
+      //   default  (below) foreman DeepSeek V4.1 Flash 1017 · strong DeepSeek V4 Pro · coder DeepSeek V4.1 Flash 1017
+      //            · reviewer DeepSeek V4 Pro · fast Haiku 5.5
+      //   Presets list strong/coder/reviewer/fast; set `foreman` to the preset's strong model for the old behaviour.
       //            Note: reviewer is the same family as the coder here (cost choice); for a stricter
       //            review use amazon/ergo-1.0 or moonshotai/kimi-k3.1-pro as reviewer.
       //   classic  strong anthropic/claude-opus-5.5 · coder deepseek/deepseek-v4-flash
@@ -31,6 +33,7 @@
       //   Rule: the reviewer must come from a different family than the coder.
       "models": {
         // ── Roles: the agents use these. Change a role by editing its modelID. ──
+        "foreman": { "modelID": "deepseek/deepseek-v4.1-flash-1017", "name": "Foreman: orchestration, the most tokens, so a cheap model (DeepSeek V4.1 Flash 1017)" },
         "strong": { "modelID": "deepseek/deepseek-v4-pro", "name": "Strong: spec, plan, architecture (DeepSeek V4 Pro) · $0.77/$1.59" },
         "coder": { "modelID": "deepseek/deepseek-v4.1-flash-1017", "name": "Coder: cheap builder (DeepSeek V4.1 Flash 1017)" },
         "coder-fallback": { "modelID": "qwen/qwen3-coder-next", "name": "Coder fallback, other provider (Qwen3 Coder Next) · $0.12/$0.80" },
@@ -76,7 +79,7 @@
     }
   },
 
-  "model": "eachlabs/strong",
+  "model": "eachlabs/foreman",
   "default_agent": "foreman",
 
   // Long-term memory: loaded into every session, so it survives compaction.
