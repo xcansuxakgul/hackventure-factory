@@ -10,7 +10,7 @@ scale. One HTTP call, no parsing, no prompt asking for "JSON only". Ideal for th
 approve or flag, route to the right team, rate a risk, inspect a photo.
 
 > **Alpha.** Eachlabs marks the Decisions API as alpha: the contract may change. Wrap it in one
-> module (`src/lib/decide.ts` or `decide.py`), keep a fallback (rule or seed answer) so the demo
+> module (`src/lib/decide.ts` or `decide.py`), keep a fallback (rule or demo-data answer) so the demo
 > never depends on it, and record the choice in DECISIONS.md.
 
 ## How it works
@@ -115,7 +115,7 @@ def decide(state, questions, user_id, model=None, images=None):
     return r.json()
 ```
 
-**Fallback:** if the call fails or times out, return a rule-based answer (or the seed data's
+**Fallback:** if the call fails or times out, return a rule-based answer (or the demo data's
 labelled answer) and mark it in the UI as "rule-based". Unit-test the threshold logic with fixed
 answers; never call the real API in tests.
 

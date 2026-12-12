@@ -18,26 +18,27 @@ export EACHLABS_API_KEY=...                          # never commit it
 node .factory/scripts/check-models.mjs               # are all models reachable?
 opencode
 ```
-Then, inside OpenCode: `/prototype <your idea>`.
+Then, inside OpenCode, just describe your idea. The factory starts by itself.
 
 ## Autopilot (default)
 
 ```
-/autopilot <idea>
-   discover (brainstorm, market research, evaluation) → prototypes ──► 🧑 GATE 1: pick one ──► /continue prototypes/x-v2.html
-   spec (reviewer-checked) → setup → seed data → plan → build ⇄ review → tests + smoke test
-   → preview deploy → RELEASE.md ──► 🧑 GATE 2: review ──► /ship   (or /continue <changes>)
-
-/iterate <more features>          (after the first version works; repeat as often as you like)
-   size items (S/M/L) → test + demo baseline → spec + plan → build ⇄ review
-   → demo check: nothing that worked may break → RELEASE.md "Iteration n" ──► 🧑 GATE 2 ──► /ship
+"An app that helps a bakery plan its daily dough"         (or /autopilot <idea>)
+   (brainstorm + market research only if you ask for them)
+   → 1 clickable prototype (~1 min) ──► 🧑 GATE 1: say "go" or what to change
+   → quick build: the builder picks the fastest fitting stack, designs with the frontend-design skill,
+     writes the demo data into the code (~5 min) → build + smoke test
+   ──► 🧑 GATE 2: try it on localhost
+         "add a weekly chart"  → iteration: size → build in parallel → checks + smoke ──► GATE 2 again
+         "deploy"              → the factory asks once → only after your yes: deploy + smoke + demo capture
 ```
 
-The factory works on its own between the two gates: it decides instead of asking, logs every such
-decision as `[autopilot]` in `DECISIONS.md`, and keeps its state in `RUN.md` so any session or
-teammate can resume. It stops early only when a limit in `factory.config.yaml` is hit or a human is
-truly needed (an account, a secret, a contradiction). It never deploys to production by itself:
-that is what `/ship` is for.
+The first version skips spec, plan and review on purpose: the prototype is the spec, and speed
+matters most. Quality grows in the iterations: tests for calculations, one review of bigger
+features, and checks that must stay green. Between the gates the factory decides instead of asking,
+logs every decision as `[autopilot]` in `DECISIONS.md`, and keeps its state in `RUN.md` so any session
+or teammate can resume. It stops early only when a limit in `factory.config.yaml` is hit or a human
+is truly needed (an account, a secret, a contradiction). **It never deploys without your yes.**
 
 Set `autonomy.mode: manual` to drive the line command by command instead.
 
@@ -52,7 +53,7 @@ autonomy:
 
 Eachlabs exposes the account balance (`GET /v1/billing/balance`) but no per-request cost, so
 `.factory/scripts/cost.mjs` measures **spend = balance at run start − balance now**. The foreman
-checks it after every stage and task; the plugin/hooks check it at most once a minute and, once the
+checks it after every stage; the plugin/hooks check it at most once a minute and, once the
 budget is used up, block every tool except writing the escalation into `RUN.md`. A human continues
 with `node .factory/scripts/cost.mjs raise 2`. **Use one Eachlabs organization (API key) per team**:
 with a shared balance, other teams' spend counts too (the guard then stops early, never late).
@@ -61,8 +62,8 @@ with a shared balance, other teams' spend counts too (the guard then stops early
 `/demo-check` turns the demo path in `RELEASE.md` into `.factory/demo/steps.json` and runs
 `.factory/scripts/demo.mjs`: it clicks through the app at projector size (1280x720), checks that
 every number the pitch claims is on screen, records console errors, failed requests and slow steps,
-and saves screenshots and a video to `.factory/demo/`. Autopilot runs it before gate 2 (screenshots
-go into `RELEASE.md`) and again after `/ship` on production: the jury backup if the live demo fails.
+and saves screenshots and a video to `.factory/demo/`. Autopilot runs it after a deploy (screenshots
+go into `RELEASE.md`): the jury backup if the live demo fails.
 Uses Playwright when installed (`npm i -D playwright && npx playwright install chromium`), otherwise
 an HTTP-only check.
 
@@ -86,13 +87,13 @@ Styled with the each::labs design system (dark builders theme, Inter and Geist M
 
 | Command | Station | What happens |
 |---|---|---|
-| `/autopilot <idea>` | foreman | Runs everything below until a human gate |
-| `/continue <input>` | foreman | Resumes after a gate or escalation |
-| `/ship` | foreman | Gate 2 passed: merge, production deploy, smoke test, capture |
-| `/iterate [changes]` | foreman | Add features to a working product without breaking it; no arguments = propose the 3 best next features |
+| `/autopilot <idea>` | foreman | Runs everything below until a human gate (describing an idea in chat does the same) |
+| `/continue <input>` | foreman | Resumes after a gate or escalation (a plain chat reply works too) |
+| `/ship` | foreman | Deploy (asks once first): checks, merge, deploy, smoke test, demo capture |
+| `/iterate [changes]` | foreman | Add features to a working product without breaking it (starts by itself when you ask for changes at gate 2); no arguments = propose the 3 best next features |
 | `/demo-check` | pitch | Click through the demo path, check pitch numbers, screenshots + video |
 | `/ideate <theme or idea>` | strategist (strong) | 15–20 ideas → market research → scorecard, ICE, council → `PRODUCT-BRIEF.md` |
-| `/prototype <idea>` | prototyper (fast model) | 2 throwaway clickable HTML versions in `prototypes/` |
+| `/prototype <idea>` | prototyper (fast model) | 1 clickable HTML prototype in `prototypes/` in about a minute (more on request) |
 | `/promote <file>` | planner (strong) | Winning prototype → efficiency spec with testable criteria |
 | `/setup` | architect (strong) | Asks ≤5 questions, recommends web / PWA / data / mobile / desktop, records it after your yes; `/plan` adds the setup task |
 | `/spec <feature>` | planner | New spec: baseline → target → Given/When/Then |
@@ -121,7 +122,7 @@ factory/
 ├── ci/                     # GitHub Actions per stack + AI PR review
 ├── scripts/                # check-models, ai-review, smoke, cost, run-checks, demo, dashboard, decide
 ├── dashboard/              # projector page for the factory
-└── templates/              # RUN.md, RELEASE.md, PROGRESS.md, DECISIONS.md, specs/_TEMPLATE.md, prototypes/, data/seed/
+└── templates/              # RUN.md, RELEASE.md, PROGRESS.md, DECISIONS.md, specs/_TEMPLATE.md, prototypes/
 ```
 
 About 50 small files, all readable Markdown or short scripts. The factory isn't magic; it's files
@@ -132,21 +133,19 @@ your team can read in 15 minutes and change.
 Agents use **aliases**, defined once in `opencode.jsonc` and routed through the
 [Eachlabs LLM Router](https://docs.eachlabs.ai/llm-router/overview) (OpenAI-compatible, one key):
 
-| Alias | Used by | Why |
-|---|---|---|
 | Alias | Default model | Price in/out per 1M | Used by | Why |
 |---|---|---|---|---|
-| `eachlabs/strong` | Claude Opus 5.5 | $4 / $20 | foreman, architect, planner, strategist | A wrong spec wastes every hour after it |
-| `eachlabs/coder` | DeepSeek V4 Flash | $0.09 / $0.18 | builder | Most tokens are spent here, so use a cheap code model |
+| `eachlabs/strong` | DeepSeek V4 Pro | $0.77 / $1.59 | foreman, architect, planner, strategist | A wrong spec wastes every hour after it; V4 Pro keeps planning cheap |
+| `eachlabs/coder` | DeepSeek V4.1 Flash 1017 | see Eachlabs | builder | Most tokens are spent here, so use a cheap code model |
 | `eachlabs/coder-fallback` | Qwen3 Coder Next | $0.12 / $0.80 | builder, if the coder is down | Another provider |
-| `eachlabs/reviewer` | GPT-6.2 Sol | $2 / $10 | reviewer, CI review | A different model family catches the builder's blind spots |
+| `eachlabs/reviewer` | DeepSeek V4 Pro | $0.77 / $1.59 | reviewer, CI review | Cost choice. A different family catches more of the builder's blind spots: swap in `ergo` or `kimi` for a stricter review |
 | `eachlabs/fast` | Claude Haiku 5.5 | $0.10 / $0.50 | prototyper, pitch, compaction | Throwaway or simple text work |
 
 Eachlabs list prices on 12 Dec 2026; Eachlabs adds a 5.5% fee. **Presets** (in `opencode.jsonc`):
-*budget* (DeepSeek V4 Pro · V4 Flash · Kimi K3.1 Pro · GPT-6 Luna) and *premium* (Claude Fable 5.2 ·
+*classic* (Opus 5.5 · DeepSeek V4 Flash · GPT-6.2 Sol · Haiku 5.5), *budget* (DeepSeek V4 Pro · V4 Flash · Kimi K3.1 Pro · GPT-6 Luna) and *premium* (Claude Fable 5.2 ·
 Sonnet 5.5 · GPT-6.3 Astra · Haiku 5.5). Keep the reviewer in a different family from the coder.
 
-**Model menu:** `opencode.jsonc` also lists 22 popular models under short names, so anyone can
+**Model menu:** `opencode.jsonc` also lists 23 popular models under short names, so anyone can
 switch with `/models` or `opencode -m eachlabs/<name>`:
 
 | Family | Names |
@@ -154,7 +153,7 @@ switch with `/models` or `opencode -m eachlabs/<name>`:
 | Anthropic | `fable` (Fable 5.2), `opus` (Opus 5.5), `sonnet` (Sonnet 5.5), `haiku` (Haiku 5.5) |
 | OpenAI | `astra` (GPT-6.3 Astra), `sol` (GPT-6.2 Sol), `luna` (GPT-6 Luna), `codex` (GPT-5.3-Codex) |
 | Amazon | `ergo` (Amazon Ergo) |
-| DeepSeek | `deepseek-pro` (V4 Pro), `deepseek-flash` (V4 Flash) |
+| DeepSeek | `deepseek-pro` (V4 Pro), `deepseek-flash` (V4 Flash), `deepseek-flash-41` (V4.1 Flash 1017) |
 | Moonshot | `kimi` (Kimi K3.1 Pro), `kimi-code` (Kimi K2.7 Code) |
 | Z.ai | `glm` (GLM 5.1), `glm-flash` (GLM 5.3 Flash) |
 | Qwen | `qwen-coder` (Qwen3 Coder Next), `qwen-plus` (Qwen3.7 Plus) |

@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // Runs the check commands from factory.config.yaml and records the results for the
 // quality gates, RELEASE.md and the dashboard (.factory/run/checks.json).
-//   node .factory/scripts/run-checks.mjs [test lint build]   (default: test lint build)
-import { spawnSync } from "node:child_process";
+//   node .factory/scripts/run-checks.mjs [test lint build] [--serial]   (default: test lint build)
+// The checks run at the same time (faster); pass --serial if they fight over the same files.
+import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const names = process.argv.slice(2).length ? process.argv.slice(2) : ["test", "lint", "build"];
+const argv = process.argv.slice(2);
+const serial = argv.includes("--serial");
+const picked = argv.filter((a) => !a.startsWith("--"));
+const names = picked.length ? picked : ["test", "lint", "build"];
 const cfg = existsSync("factory.config.yaml") ? readFileSync("factory.config.yaml", "utf8") : "";
 const block = cfg.split(/^checks:\s*$/m)[1] ?? "";
 // YAML scalar: "double quoted" (with \" escapes), 'single quoted', or plain.
@@ -17,16 +21,31 @@ const cmdFor = (name) => {
   return (m[3] ?? "").trim();
 };
 
-const results = [];
-for (const name of names) {
+function run(name) {
   const cmd = cmdFor(name);
-  if (!cmd) { results.push({ name, cmd: "", ok: null, ms: 0, tail: "not configured" }); continue; }
+  if (!cmd) return Promise.resolve({ name, cmd: "", ok: null, ms: 0, tail: "not configured" });
   const t0 = Date.now();
-  const r = spawnSync(cmd, { shell: true, encoding: "utf8", timeout: 10 * 60_000, maxBuffer: 20 * 1024 * 1024 });
-  const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").slice(-15).join("\n");
-  results.push({ name, cmd, ok: r.status === 0, ms: Date.now() - t0, tail: out });
-  console.log(`${r.status === 0 ? "PASS" : "FAIL"}  ${name.padEnd(6)} ${cmd}  (${Date.now() - t0} ms)`);
-  if (r.status !== 0) console.log(out.split("\n").map((l) => "      " + l).join("\n"));
+  return new Promise((done) => {
+    let out = "";
+    const child = spawn(cmd, { shell: true });
+    const keep = (d) => { out = (out + d).slice(-200_000); };
+    child.stdout.on("data", keep);
+    child.stderr.on("data", keep);
+    const timer = setTimeout(() => child.kill("SIGKILL"), 10 * 60_000);
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      done({ name, cmd, ok: code === 0, ms: Date.now() - t0, tail: out.trim().split("\n").slice(-15).join("\n") });
+    });
+  });
+}
+
+const results = [];
+if (serial) for (const n of names) results.push(await run(n));
+else results.push(...(await Promise.all(names.map(run))));
+for (const r of results) {
+  if (!r.cmd) continue;
+  console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name.padEnd(6)} ${r.cmd}  (${r.ms} ms)`);
+  if (!r.ok) console.log(r.tail.split("\n").map((l) => "      " + l).join("\n"));
 }
 mkdirSync(".factory/run", { recursive: true });
 writeFileSync(".factory/run/checks.json", JSON.stringify({ at: new Date().toISOString(), results }, null, 2) + "\n");

@@ -1,31 +1,28 @@
 # Autopilot run
 
-_Written by `/autopilot`. The factory's state machine: any session can resume from here with `/continue`._
+_Written by the foreman when the team describes an idea. The factory's state: any session can resume from here._
 
 **Idea:** –
 **Stage:** not started
 **Waiting for:** –
 **Branch:** –
-**Preview URL:** –
+**App URL:** –
 **Cost:** see the dashboard (`node .factory/scripts/dashboard.mjs`) or `node .factory/scripts/cost.mjs status`
 
 ## Stages
-- [ ] 0. Discover (IDEAS.md, PRODUCT-BRIEF.md)
-- [ ] 1. Prototypes                    → 🧑 GATE 1: pick a prototype (`/continue <file> [feedback]`)
-- [ ] 2. Spec (self-reviewed)
-- [ ] 3. Setup (platform decided)
-- [ ] 4. Seed data
-- [ ] 5. Plan
-- [ ] 6. Build + review loop
-- [ ] 7. Verify (checks + smoke test)
-- [ ] 8. Preview deploy
-- [ ] 9. Release report (`RELEASE.md`)   → 🧑 GATE 2: review, then `/ship` or `/continue <changes>`
+- [ ] 0. Discover (only if the team asks: IDEAS.md, PRODUCT-BRIEF.md)
+- [ ] 1. Prototype (~1 min)               → 🧑 GATE 1: say "go" or what to change
+- [ ] 2. Setup (builder picks the stack)
+- [ ] 3. Quick build (first product)
+- [ ] 4. Verify (build + smoke test)      → 🧑 GATE 2: try it, ask for changes or say "deploy"
+- [ ] 5. Iterate (on request, repeats)
+- [ ] 6. Deploy (only after the team's yes)
 
 ## Iterations
-_Added by `/iterate`: number · title · branch · items (S/M) · status. Newest first._
+_Number · title · items (S/M) · status. Newest first._
 
 ## Log
 _Newest first: time · stage · what happened · evidence._
 
 ## Escalations
-_Things autopilot could not solve within its limits. A human answers with `/continue <answer>`._
+_Things autopilot could not solve within its limits. A human answers in chat (or `/continue <answer>`)._

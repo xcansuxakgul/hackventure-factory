@@ -24,7 +24,7 @@ Each one must be testable. The builder writes a test (or a written manual check)
 
 ## 5. Data
 - Entities and fields: <...>
-- Seed data needed: <what fake data the demo needs>
+- Demo data needed (written into the code): <what fake data the demo needs>
 
 ## 6. Out of scope (for this hackathon)
 - <things we will fake or skip>

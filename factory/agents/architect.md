@@ -20,7 +20,7 @@ Use this decision guide. **When unsure, choose web (or PWA if phone-heavy).**
 
 | Signal | Platform | Stack | Default deploy |
 |---|---|---|---|
-| Default, desk users, workflows | web | nextjs | vercel |
+| Desk users, workflows with a server or API | web | nextjs | vercel |
 | Phone users, camera, light offline | pwa | nextjs | vercel |
 | Data analysis, dashboards, Python team | data | streamlit | render or streamlit-cloud |
 | Truly native needs (background tasks, heavy device APIs) | mobile | expo | expo-go |
@@ -41,6 +41,20 @@ Do not create files until a human says yes.
    `deploy_commands` to the planner.
 2. Add a line to `DECISIONS.md` with the choice, the reason and the rejected alternative.
 3. Report the decision and the next step (`/plan`, which adds the setup task).
+
+## Presets (checks and deploy commands)
+In autopilot the builder picks the stack (there is no default) and copies the matching row into
+`factory.config.yaml`; for a stack not listed here it writes equivalent commands. Commands must stay
+non-interactive.
+
+| Stack | checks.fast | checks.test | checks.lint | checks.build | checks.dev | checks.url | deploy_commands (preview · production · fallback) |
+|---|---|---|---|---|---|---|---|
+| nextjs | `npx tsc --noEmit` | `npx vitest run` | `npm run lint` | `npm run build` | `npm run dev` | `http://localhost:3000` | `npx vercel --yes` · `npx vercel --prod --yes` · `cloudflared tunnel --url http://localhost:3000` |
+| vite | `npx tsc --noEmit` | `npx vitest run` | `""` | `npm run build` | `npm run dev -- --port 3000` | `http://localhost:3000` | `npx vercel --yes` · `npx vercel --prod --yes` · `cloudflared tunnel --url http://localhost:3000` |
+| static | `""` | `""` | `""` | `""` | `npx serve -l 3000 .` | `http://localhost:3000` | `npx vercel --yes` · `npx vercel --prod --yes` · `cloudflared tunnel --url http://localhost:3000` |
+| streamlit | `python -m py_compile app.py` | `pytest -q` | `""` | `python -m py_compile app.py` | `streamlit run app.py --server.port 8501 --server.headless true` | `http://localhost:8501` | ask the team (Render or Streamlit Cloud need an account) · same · `cloudflared tunnel --url http://localhost:8501` |
+
+`checks.smoke_text`: the app's name as it appears in the page `<title>`.
 
 ## Autopilot mode
 When the foreman runs autopilot, skip Step 1 and Step 3: do not ask questions and do not wait.

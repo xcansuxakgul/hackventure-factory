@@ -194,18 +194,15 @@ const I = {
   ship: '<path d="M6.5 17.5L17.5 6.5M8.75 6.5h8.75v8.75"/>',
 };
 const STATIONS = [
-  { n: 0, i: "discover", nm: "Discover", agents: "strategist" },
-  { n: 1, i: "prototypes", nm: "Prototypes", agents: "prototyper" },
-  { gate: 1, i: "gate", nm: "Gate 1", sub: "Pick prototype" },
-  { n: 2, i: "spec", nm: "Spec", agents: "planner" },
-  { n: 3, i: "setup", nm: "Setup", agents: "architect" },
-  { n: 4, i: "seed", nm: "Seed data", agents: "pitch" },
-  { n: 5, i: "plan", nm: "Plan", agents: "planner" },
-  { n: 6, i: "build", nm: "Build", agents: "build ⇄ review" },
-  { n: 7, i: "verify", nm: "Verify", agents: "checks" },
-  { n: 8, i: "preview", nm: "Preview", agents: "deploy" },
-  { n: 9, i: "release", nm: "Release", agents: "demo check" },
-  { gate: 2, i: "gate", nm: "Gate 2", sub: "Review" },
+  { n: 0, i: "discover", nm: "Discover", agents: "if asked" },
+  { n: 1, i: "prototypes", nm: "Prototype", agents: "prototyper" },
+  { gate: 1, i: "gate", nm: "Gate 1", sub: "Go or change" },
+  { n: 2, i: "setup", nm: "Setup", agents: "builder" },
+  { n: 3, i: "build", nm: "Quick build", agents: "builder" },
+  { n: 4, i: "verify", nm: "Verify", agents: "build + smoke" },
+  { gate: 2, i: "gate", nm: "Gate 2", sub: "Try it" },
+  { n: 5, i: "release", nm: "Iterate", agents: "on request" },
+  { n: 6, i: "preview", nm: "Deploy", agents: "after your yes" },
   { ship: true, i: "ship", nm: "Shipped", agents: "production" },
 ];
 const $ = (id) => document.getElementById(id);
@@ -224,12 +221,13 @@ function render(s) {
 
   if (!r.exists || !r.stages.length) {
     $("line").innerHTML = ""; $("banner").className = "banner";
-    $("main").innerHTML = '<div class="empty"><h2>No autopilot run yet.</h2><p>Start one with <code>/autopilot &lt;your idea&gt;</code></p></div>';
+    $("main").innerHTML = '<div class="empty"><h2>No autopilot run yet.</h2><p>Describe your idea to the factory (or type <code>/autopilot &lt;your idea&gt;</code>)</p></div>';
     return;
   }
   const waiting = (r.waitingFor || "").toUpperCase();
   const shipped = /shipped/i.test(r.stage);
-  const gate1Passed = [2, 3, 4, 5, 6, 7, 8, 9].some((n) => done.get(n)) || waiting.includes("GATE 2") || shipped;
+  const gate1Passed = [2, 3, 4, 5, 6].some((n) => done.get(n)) || waiting.includes("GATE 2") || shipped;
+  const gate2Passed = [5, 6].some((n) => done.get(n)) || shipped;
   const firstOpen = r.stages.find((x) => !x.done)?.n;
   const recent = s.activity && Date.now() - Date.parse(s.activity.at) < 90_000 ? s.activity : null;
 
@@ -238,14 +236,15 @@ function render(s) {
     if (st.gate) {
       cls += " gate";
       const isWaiting = waiting.includes(`GATE ${st.gate}`);
-      const passed = st.gate === 1 ? gate1Passed : shipped;
+      const passed = st.gate === 1 ? gate1Passed : gate2Passed;
       cls += isWaiting ? " waiting" : passed ? " passed" : "";
       who = isWaiting ? "Your turn" : passed ? "Passed" : st.sub;
     } else if (st.ship) {
       cls += shipped ? " done" : ""; who = shipped ? "Live" : st.agents;
     } else {
       const isDone = done.get(st.n);
-      const isActive = !isDone && !waiting && st.n === firstOpen;
+      // Discover (0) is optional: never show it as the active station.
+      const isActive = !isDone && !waiting && st.n !== 0 && st.n === (firstOpen === 0 ? r.stages.find((x) => !x.done && x.n !== 0)?.n : firstOpen);
       cls += isDone ? " done" : isActive ? " active" : "";
       who = isDone ? "Done" : st.agents;
       if (isActive) {
@@ -263,10 +262,10 @@ function render(s) {
     b.innerHTML = `<span class="mono status">Escalation</span><span class="what">${esc(r.escalations[0] || "The factory needs a human. See RUN.md.")}</span><span class="how">Answer with /continue</span>`;
   } else if (waiting.includes("GATE 1")) {
     b.className = "banner gate show";
-    b.innerHTML = '<span class="mono status">Gate 1</span><span class="what">Pick a prototype.</span><span class="how">Open prototypes/, then /continue prototypes/&lt;file&gt;.html</span>';
+    b.innerHTML = '<span class="mono status">Gate 1</span><span class="what">Look at the prototype.</span><span class="how">Open prototypes/, then say &ldquo;go&rdquo; or what to change</span>';
   } else if (waiting.includes("GATE 2")) {
     b.className = "banner gate show";
-    b.innerHTML = '<span class="mono status">Gate 2</span><span class="what">Review the release.</span><span class="how">Read RELEASE.md, open the preview, then /ship or /continue &lt;changes&gt;</span>';
+    b.innerHTML = '<span class="mono status">Gate 2</span><span class="what">Try the app.</span><span class="how">Ask for changes, or say &ldquo;deploy&rdquo;</span>';
   } else b.className = "banner";
 
   $("log").innerHTML = (r.log.length ? r.log : ["No log lines yet"]).map((l) => {

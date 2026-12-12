@@ -19,7 +19,7 @@ const only = flagValue("--model");
 const cfgPath = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--model") ?? (existsSync("opencode.jsonc") ? "opencode.jsonc" : ".factory/opencode.jsonc");
 const loaded = existsSync(cfgPath)
   ? eachlabsModels(cfgPath)
-  : { baseURL: "https://api.eachlabs.ai/v1", models: { strong: "anthropic/claude-opus-5.5", coder: "deepseek/deepseek-v4-flash", "coder-fallback": "qwen/qwen3-coder-next", reviewer: "openai/gpt-6.2-sol", fast: "anthropic/claude-haiku-5.5" } };
+  : { baseURL: "https://api.eachlabs.ai/v1", models: { strong: "deepseek/deepseek-v4-pro", coder: "deepseek/deepseek-v4.1-flash-1017", "coder-fallback": "qwen/qwen3-coder-next", reviewer: "deepseek/deepseek-v4-pro", fast: "anthropic/claude-haiku-5.5" } };
 const { baseURL } = loaded;
 const ROLES = ["strong", "coder", "coder-fallback", "reviewer", "fast"];
 const models = only

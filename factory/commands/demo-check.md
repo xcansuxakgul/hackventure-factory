@@ -19,7 +19,7 @@ Release report:
 3. **Analyse** `.factory/demo/report.json`: failed steps, pitch numbers that do not match, console
    errors, failed requests, slow steps (> 3 s), requests to localhost from a deployed page.
 4. **Stage risks** to check too: cold starts (Render/Streamlit sleep: open the URL before the demo),
-   missing seed data on the deployed site, external CDNs, login walls, text too small at 1280x720,
+   missing demo data on the deployed site, external CDNs, login walls, text too small at 1280x720,
    anything depending on venue Wi-Fi.
 5. **Write `.factory/demo/DEMO-CHECK.md`:** verdict **READY / NOT READY**, numbered issues with the
    fix and who should fix it, the screenshot list (these are the jury backup), the video path.

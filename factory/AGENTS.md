@@ -10,7 +10,7 @@ production line, not a lone coder. Follow these rules in every session.
 2. Read the spec you are working on in `specs/`.
 3. If any of these are missing or empty, say so and suggest the command that creates them.
 
-Reply in the language the team writes in (often Turkish). Keep code, file names and commit
+Reply in English unless the team writes to you in another language. All product UI text, docs and demo data are in English too. Keep code, file names and commit
 messages in English.
 
 ## 1. The two lanes
@@ -39,9 +39,9 @@ messages in English.
 | Spec & plan | `planner` | strong | Writes specs and task plans |
 | Build | `builder` | coder (cheap) | Implements one task at a time, test first |
 | Review | `reviewer` | reviewer (different model family) | Checks the work against the spec, read-only |
-| Discover | `strategist` | strong | Brainstorm, market research, go/no-go brief |
+| Discover | `strategist` | strong | Brainstorm, market research, go/no-go brief (only when asked) |
 | Prototype | `prototyper` | fast | Clickable mockups in `prototypes/` |
-| Pitch | `pitch` | fast | Demo data, impact numbers, pitch text |
+| Pitch | `pitch` | fast | Impact numbers, demo script, pitch text |
 
 Every role's full instructions live in `.factory/agents/<role>.md`. If your tool has no
 subagents (e.g. pi) or no foreman agent, the main session is the foreman: when a command names a
@@ -52,13 +52,24 @@ Model tiers are aliases defined once in `opencode.jsonc` (`eachlabs/strong`, `ea
 
 ## 2b. Autopilot
 
-With `autonomy.mode: autopilot`, `/autopilot <idea>` runs the whole line by itself and stops only at
-two **human gates**:
+With `autonomy.mode: autopilot`, the team just describes an idea (or types `/autopilot <idea>`) and
+the line runs by itself:
+
+```
+idea → (brainstorm, only if asked) → 1 prototype (~1 min) → 🧑 GATE 1: "go" or feedback
+     → quick build: the builder picks the stack, uses the frontend-design skill,
+       writes the demo data into the code (~5 min) → build + smoke test
+     → 🧑 GATE 2: try it → changes? iterate (repeats) → "deploy"? confirm → deploy
+```
 
 | Gate | When | Human does |
 |---|---|---|
-| 🧑 1. Prototype | After discovery (`PRODUCT-BRIEF.md`) and the prototypes are built | Picks one (with feedback) → `/continue <file>` |
-| 🧑 2. Release | After build, tests, smoke test, preview deploy and `RELEASE.md` | Reviews → `/ship` or `/continue <changes>` |
+| 🧑 1. Prototype | One clickable prototype is ready | Says "go", or what to change |
+| 🧑 2. Try it | The first product (or an iteration) runs locally | Asks for changes (→ iteration) or says "deploy" |
+| 🧑 Deploy | The team said "deploy" | Confirms once; nothing is published without this yes |
+
+The first version skips spec, plan and review on purpose: the prototype is the spec, and speed
+matters most. Quality grows in the iterations (tests for calculations, review of bigger features).
 
 Between gates, agents decide instead of asking, and log every such decision as `[autopilot]` in
 DECISIONS.md. `RUN.md` is the run's state; any session can resume with `/continue`. Autopilot stops
@@ -69,18 +80,20 @@ contradicts itself, or an action would be destructive. Production deploys happen
 Eachlabs balance). At 80% the factory cuts scope; at 100% the guard blocks every tool except writing
 the escalation in RUN.md. Only a human raises it: `node .factory/scripts/cost.mjs raise <usd>`.
 
-**Iterations:** once a first version works, `/iterate <changes>` adds features without breaking it:
-size each item (S tweak, M feature, L risky = escalate), record a test and demo baseline, spec and
-plan M items, build and review, re-run the demo check (every baseline step must still pass), update
-RELEASE.md with an "Iteration <n>" section, and stop at gate 2 again. Each iteration has its own
-budget (`autonomy.iterate_budget_usd`) and branch `iterate/<n>-<slug>`. With no arguments, `/iterate`
-proposes the 3 best next features and waits for the team to pick.
+**Iterations:** once the first version works, any change the team asks for at gate 2 runs an
+iteration (no command needed; `/iterate` works too): size each item (S tweak, M feature, L risky =
+ask), build in parallel where files do not overlap, review M items once, keep checks and the smoke
+test green, and stop at gate 2 again. Each iteration has its own budget (`autonomy.iterate_budget_usd`).
 
 ## 3. Quality gates (a task is "done" only when all pass)
 
+The autopilot's first version needs only a passing build and smoke test (see 2b). Everything after
+it follows these gates, except that S items in an iteration need no reviewer.
+
 1. Every acceptance criterion in the spec has a test or a written manual check.
-2. `checks.test`, `checks.lint` and `checks.build` from `factory.config.yaml` pass. Paste the output.
-3. The `reviewer` agent returned **APPROVE** (not just "looks fine").
+2. The task's tests and `checks.fast` pass. The full `checks.test`, `checks.lint` and `checks.build`
+   pass at the verify stage (`run-checks.mjs`) before gate 2 or a merge. Paste the output.
+3. The `reviewer` agent returned **APPROVE** (not just "looks fine") for planned tasks and M items.
 4. `PROGRESS.md` is updated.
 
 "The AI said it's done" is not done. Show evidence.
@@ -102,9 +115,9 @@ Use `/impact` to turn results into a pitch line.
 
 ## 6. Data
 
-- Use realistic **fake** data (generated by a seeded script). Never ask the team for real
-  company or personal data. TL amounts, Turkish company and person names are fine and encouraged.
-- Seed files live in `data/seed/` and are committed.
+- Use realistic **fake** data. Never ask the team for real company or personal data.
+- Demo data lives in the code, in one module (e.g. `src/lib/demo-data.ts`), written by the builder
+  while coding. There is no separate seed step.
 
 ## 7. Safety
 

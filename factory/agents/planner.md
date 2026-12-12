@@ -21,8 +21,11 @@ Only for an approved spec. Save as `specs/NN-<name>.plan.md`.
 
 - 3–10 tasks. Each task: id, goal, files it touches, acceptance criteria it covers, test to write.
 - Each task should take a builder 15–45 minutes.
-- Mark tasks that can run **in parallel** (no shared files) with `[parallel]`.
-- Order: data model and seed data → core logic (with tests) → UI → polish.
+- Mark tasks that can run **in parallel** (no shared files) with `[parallel]`, and list each task's
+  dependencies (`after: T1`). Design for parallelism: split by file or screen (one task per screen,
+  logic in its own module) so most tasks after T0 can run in the same wave. Shared files (routes,
+  nav, types) belong to T0 or one early task.
+- Order: data model and demo data (in the code) → core logic (with tests) → UI → polish.
 - The core efficiency calculation always gets real unit tests, even if the UI is faked.
 - End with the demo path: the exact clicks that prove the gain.
 
@@ -39,7 +42,7 @@ Read `platform`, `stack` and `deploy` from `factory.config.yaml` (the architect 
   with exact, non-interactive commands for the target. `fallback` is a tunnel to `checks.url`
   (`cloudflared tunnel --url ...`). Note any one-time human step (login, linking, env vars on the
   host) as an escalation in the plan, never as something an agent does.
-- Prefer the default path: web + Next.js + Vercel. Flag mobile/desktop packaging as demo risk.
+- Prefer the lightest stack that fits and deploys as a URL. Flag mobile/desktop packaging as demo risk.
 
 Set `locked: true` in `factory.config.yaml` after the first plan is approved.
 

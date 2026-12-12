@@ -21,17 +21,21 @@
       // Presets (copy the modelIDs into the roles below; run check-models after):
       //   budget   strong deepseek/deepseek-v4-pro · coder deepseek/deepseek-v4-flash
       //            reviewer moonshotai/kimi-k3.1-pro · fast openai/gpt-6-luna
-      //   default  (below) Opus 5.5 · DeepSeek V4 Flash · GPT-6.2 Sol · Haiku 5.5
+      //   default  (below) DeepSeek V4 Pro · DeepSeek V4.1 Flash 1017 · DeepSeek V4 Pro (reviewer) · Haiku 5.5
+      //            Note: reviewer is the same family as the coder here (cost choice); for a stricter
+      //            review use amazon/ergo-1.0 or moonshotai/kimi-k3.1-pro as reviewer.
+      //   classic  strong anthropic/claude-opus-5.5 · coder deepseek/deepseek-v4-flash
+      //            reviewer openai/gpt-6.2-sol · fast anthropic/claude-haiku-5.5
       //   premium  strong anthropic/claude-fable-5.2 · coder anthropic/claude-sonnet-5.5
       //            reviewer openai/gpt-6.3-astra · fast anthropic/claude-haiku-5.5
       //   Rule: the reviewer must come from a different family than the coder.
       "models": {
         // ── Roles: the agents use these. Change a role by editing its modelID. ──
-        "strong": { "modelID": "anthropic/claude-opus-5.5", "name": "Strong: spec, plan, architecture (Claude Opus 5.5) · $4/$20" },
-        "coder": { "modelID": "deepseek/deepseek-v4-flash", "name": "Coder: cheap builder (DeepSeek V4 Flash) · $0.09/$0.18" },
+        "strong": { "modelID": "deepseek/deepseek-v4-pro", "name": "Strong: spec, plan, architecture (DeepSeek V4 Pro) · $0.77/$1.59" },
+        "coder": { "modelID": "deepseek/deepseek-v4.1-flash-1017", "name": "Coder: cheap builder (DeepSeek V4.1 Flash 1017)" },
         "coder-fallback": { "modelID": "qwen/qwen3-coder-next", "name": "Coder fallback, other provider (Qwen3 Coder Next) · $0.12/$0.80" },
-        "reviewer": { "modelID": "openai/gpt-6.2-sol", "name": "Reviewer: different family from the coder (GPT-6.2 Sol) · $2/$10" },
-        "fast": { "modelID": "anthropic/claude-haiku-5.5", "name": "Fast: prototypes, seed data, pitch, compaction (Claude Haiku 5.5) · $0.10/$0.50" },
+        "reviewer": { "modelID": "deepseek/deepseek-v4-pro", "name": "Reviewer (DeepSeek V4 Pro) · $0.77/$1.59" },
+        "fast": { "modelID": "anthropic/claude-haiku-5.5", "name": "Fast: prototypes, pitch, compaction (Claude Haiku 5.5) · $0.10/$0.50" },
 
         // ── Menu: pick any of these with /models or `opencode -m eachlabs/<key>`. ──
         // Prices: input/output USD per 1M tokens, Eachlabs list prices on 12 Dec 2026; Eachlabs adds a 5.5% fee.
@@ -51,6 +55,7 @@
         // DeepSeek
         "deepseek-pro": { "modelID": "deepseek/deepseek-v4-pro", "name": "DeepSeek V4 Pro · $0.77/$1.59 per 1M" },
         "deepseek-flash": { "modelID": "deepseek/deepseek-v4-flash", "name": "DeepSeek V4 Flash · $0.09/$0.18 per 1M" },
+        "deepseek-flash-41": { "modelID": "deepseek/deepseek-v4.1-flash-1017", "name": "DeepSeek V4.1 Flash 1017" },
         // Moonshot Kimi
         "kimi": { "modelID": "moonshotai/kimi-k3.1-pro", "name": "Kimi K3.1 Pro · $0.25/$8.8 per 1M" },
         "kimi-code": { "modelID": "moonshotai/kimi-k2.7-code", "name": "Kimi K2.7 Code · $0.63/$3.5 per 1M" },

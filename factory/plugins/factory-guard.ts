@@ -16,7 +16,7 @@
  * the appended `result.content` note reaches the model.
  */
 import { Plugin } from "@opencode/plugin"
-import { execSync } from "node:child_process"
+import { exec, execSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
@@ -84,12 +84,11 @@ export default Plugin.define({
         const now = Date.now()
         if (now - lastCost > COST_EVERY_MS) {
           lastCost = now
-          try {
-            execSync("node .factory/scripts/cost.mjs check", { cwd: root, stdio: "pipe", timeout: 20_000 })
-            overBudget = false
-          } catch (err) {
-            overBudget = (err as { status?: number }).status === 2
-          }
+          // Speed: check in the background so the agent never waits on the balance API.
+          // The result applies from the next tool call on (at most ~1 call late).
+          exec("node .factory/scripts/cost.mjs check", { cwd: root, timeout: 20_000 }, (err) => {
+            overBudget = (err as { code?: number } | null)?.code === 2
+          })
         }
         const escalating = p.endsWith("RUN.md") || READ_ONLY_TOOLS.has(event.tool)
         if (overBudget && !escalating) {

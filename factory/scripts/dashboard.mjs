@@ -35,7 +35,7 @@ export function state() {
     run: {
       exists: Boolean(run),
       idea: field(run, "Idea"), stage: field(run, "Stage"), waitingFor: field(run, "Waiting for"),
-      branch: field(run, "Branch"), previewUrl: field(run, "Preview URL"),
+      branch: field(run, "Branch"), previewUrl: field(run, "App URL") || field(run, "Preview URL"),
       stages, log: section(run, "Log").slice(0, 8), escalations: section(run, "Escalations").slice(0, 3),
     },
     activity: json(".factory/run/activity.json"),

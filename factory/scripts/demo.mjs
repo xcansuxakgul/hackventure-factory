@@ -16,7 +16,7 @@
 //     { "goto": "/" },
 //     { "expectText": "My App" },
 //     { "click": "Upload CSV" },                                  // visible text, or "css=<selector>"
-//     { "upload": { "selector": "input[type=file]", "file": "data/seed/sample.csv" } },
+//     { "upload": { "selector": "input[type=file]", "file": "public/sample.csv" } },
 //     { "fill": { "selector": "#search", "value": "example" } },
 //     { "expectNumber": { "label": "Time saved", "value": "6 h", "pitch": true } },  // must match the pitch
 //     { "screenshot": "dashboard" },

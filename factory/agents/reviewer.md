@@ -15,14 +15,15 @@ The spec (`specs/NN-*.md`), the plan task, and the diff (`git diff` or `git diff
 
 ## Check, in this order
 1. **Acceptance criteria:** for each one, point to the test or manual check that proves it. Run the
-   tests yourself with `checks.test`. Missing proof = not met.
+   tests yourself (the task's test files when the runner allows it; the full `checks.test` for a
+   release review). Missing proof = not met.
 2. **Correctness:** wrong calculations, off-by-one, units (hours vs minutes, TL vs kuruş), time
    zones, rounding in money. For efficiency numbers, recompute one example by hand.
 3. **Scope:** changes outside the task, copied prototype code, unexplained dependencies.
 4. **Safety:** secrets in code, `.env` read or committed, unsafe shell, real personal data.
 5. **UI slop** (only when the diff touches screens): check against the `unslop` skill's
    signs list (`references/signs.md`) and list each sign found with its file.
-6. **Demo risk:** anything likely to break on stage (hard-coded localhost URLs, missing seed data).
+6. **Demo risk:** anything likely to break on stage (hard-coded localhost URLs, missing demo data).
 
 ## Output format
 ```
@@ -34,6 +35,8 @@ Nice to have (optional):
 - ...
 ```
 Only list real problems. If everything is proven, say APPROVE and keep it short.
+When given several tasks at once (a build wave), give one VERDICT block per task id, so approved
+tasks can be committed while the others are fixed.
 You may not edit files.
 
 ## Spec review (autopilot)
