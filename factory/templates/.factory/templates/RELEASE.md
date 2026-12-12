@@ -9,7 +9,7 @@ or `/continue <changes>`._
      screenshots, Numbers that changed, Not this iteration, review verdict, checks, cost. -->
 
 ## Headline
-<One sentence from /impact: the efficiency gain, with unit and period.>
+<One sentence: the efficiency gain, with unit and period.>
 
 ## What was built
 - <spec> → <what it does, in user language>

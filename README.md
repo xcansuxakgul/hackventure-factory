@@ -102,7 +102,6 @@ Styled with the each::labs design system (dark builders theme, Inter and Geist M
 | `/review` | reviewer (different model family) | Read-only verdict: APPROVE or CHANGES REQUESTED |
 | `/deploy` | – | Runs `deploy_commands` from `factory.config.yaml`; tunnel fallback |
 | `/checkpoint` | – | Updates `PROGRESS.md` + `DECISIONS.md` for hand-overs |
-| `/impact` | pitch | Pitch-ready efficiency number with formula and assumptions |
 
 ## What's inside
 

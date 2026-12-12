@@ -111,7 +111,6 @@ Chat is short-term memory. The repo is long-term memory.
 
 Every feature must connect to a measurable efficiency gain: time, money, material, energy or
 errors. Specs state a **baseline** and a **target**. The demo must show a before/after number.
-Use `/impact` to turn results into a pitch line.
 
 ## 6. Data
 
