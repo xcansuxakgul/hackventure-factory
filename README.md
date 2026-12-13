@@ -42,6 +42,23 @@ is truly needed (an account, a secret, a contradiction). **It never deploys with
 
 Set `autonomy.mode: manual` to drive the line command by command instead.
 
+### Where demo data comes from
+
+The prototype and first build use labeled synthetic data by default. Teams can keep it,
+supply their own non-sensitive sample, or request a public dataset at any stage. Approving
+the prototype starts the build without a dataset search or an extra setup question.
+
+When a team requests a search, the builder has up to two searches and one minute to verify
+a small sample for offline use. If lookup fails, it labels the simulated data and explains
+the fallback. “Real data only” leaves unsupported fields empty. To request a search, try this:
+
+> Build a downtime planner. Look for machine downtime records on Kaggle, grouped by failure
+> reason and shift. Use real data only. Show unavailable fields if the sample is incomplete.
+
+The builder checks whether the original dataset is measured or simulated. It skips sources
+that require sign-in or lack clear reuse terms. These are agent instructions. Web access
+depends on your coding tool. No Kaggle account or API key is required to run the Factory.
+
 ### Cost guard
 A cheap model stuck in a loop is autopilot's biggest risk, so every run has a budget:
 

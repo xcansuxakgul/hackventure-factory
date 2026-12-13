@@ -12,6 +12,8 @@ starts by itself whenever the team asks for changes or features at GATE 2; they 
 `/iterate`. The goal: add value fast and cheaply, without breaking what already works.
 
 ## 0. Preconditions
+- Apply any change in the team's data preference to RUN.md and the builder task. Reuse selected
+  samples for unrelated changes. Only search for a dataset if requested for this task.
 - There must be a working product (RUN.md has stage 4 Verify ticked, or the app was shipped). If not,
   the first version comes from the autopilot protocol.
 - If an autopilot run is still mid-build (not at a gate), finish that first, so two runs never edit

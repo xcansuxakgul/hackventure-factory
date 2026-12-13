@@ -11,7 +11,10 @@ production line, not a lone coder. Follow these rules in every session.
 3. If any of these are missing or empty, say so and suggest the command that creates them.
 
 Reply in English unless the team writes to you in another language. All product UI text, docs and demo data are in English too. Keep code, file names and commit
-messages in English.
+messages in English. Default to US English and USD throughout the prototype, app, fixtures,
+emails, charts, replies, exports and pitch, even if the chat uses another language. Only change
+product locale on explicit request. Use fictional English-language accounts and realistic local
+prices. Never relabel existing amounts as dollars. Mark simulated decisions and estimates visibly.
 
 ## 1. The two lanes
 
@@ -107,14 +110,19 @@ Chat is short-term memory. The repo is long-term memory.
 - Run `/checkpoint` after every finished task, before a break, and before handing the laptop over.
 - When a teammate opens a new session, these files must be enough to continue.
 
-## 5. Efficiency theme (verimlilik)
+## 5. Efficiency theme
 
 Every feature must connect to a measurable efficiency gain: time, money, material, energy or
 errors. Specs state a **baseline** and a **target**. The demo must show a before/after number.
 
 ## 6. Data
 
-- Use realistic **fake** data. Never ask the team for real company or personal data.
+- Use labeled synthetic data by default in prototypes, builds and iterations. Search for public
+  datasets only when the team explicitly requests a lookup. Follow the builder's demo data policy.
+  For real data only, use verified inputs and leave unsupported fields empty.
+  Keep people, private messages, customer records and confidential terms fictional.
+- Label public inputs, synthetic scenarios and estimated outcomes separately. A public
+  benchmark does not prove the product saved time or money.
 - Demo data lives in the code, in one module (e.g. `src/lib/demo-data.ts`), written by the builder
   while coding. There is no separate seed step.
 

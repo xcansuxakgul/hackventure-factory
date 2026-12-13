@@ -1,6 +1,6 @@
 ---
 name: idea-brainstorm
-description: Generate many efficiency (verimlilik) product ideas for industry or finance, then cluster and shortlist them. Use at the start of a hackathon, when a team has no idea, a vague idea, or wants alternatives before prototyping.
+description: Generate many efficiency product ideas for industry or finance, then cluster and shortlist them. Use at the start of a hackathon, when a team has no idea, a vague idea, or wants alternatives before prototyping.
 ---
 # Idea brainstorm
 

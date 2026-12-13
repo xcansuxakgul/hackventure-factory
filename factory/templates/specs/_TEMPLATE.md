@@ -24,7 +24,9 @@ Each one must be testable. The builder writes a test (or a written manual check)
 
 ## 5. Data
 - Entities and fields: <...>
-- Demo data needed (written into the code): <what fake data the demo needs>
+- Source preferences and constraints: <synthetic by default, supplied sample, explicit public search and scope, real data only, offline>
+- Public inputs: <fields, publisher, URL, license, period, units and whether measured or simulated>
+- Fictional records and estimated outputs: <which fields are labeled and what happens if data is missing>
 
 ## 6. Out of scope (for this hackathon)
 - <things we will fake or skip>

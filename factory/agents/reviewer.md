@@ -17,12 +17,16 @@ The spec (`specs/NN-*.md`), the plan task, and the diff (`git diff` or `git diff
 1. **Acceptance criteria:** for each one, point to the test or manual check that proves it. Run the
    tests yourself (the task's test files when the runner allows it; the full `checks.test` for a
    release review). Missing proof = not met.
-2. **Correctness:** wrong calculations, off-by-one, units (hours vs minutes, TL vs kuruş), time
+2. **Correctness:** wrong calculations, off-by-one, units (hours vs minutes, USD vs cents), time
    zones, rounding in money. For efficiency numbers, recompute one example by hand.
 3. **Scope:** changes outside the task, copied prototype code, unexplained dependencies.
 4. **Safety:** secrets in code, `.env` read or committed, unsafe shell, real personal data.
 5. **UI slop** (only when the diff touches screens): check against the `unslop` skill's
    signs list (`references/signs.md`) and list each sign found with its file.
+   Check the UI handoff, verify US English and USD by default across emails, drafts and charts.
+   Reconcile each itemized quote with the response. Report unverified rendering separately.
+   For public inputs verify the sample against its source, units, period, reuse terms and labels.
+   Confirm a disconnected demo still works and estimated gains are identified as estimates.
 6. **Demo risk:** anything likely to break on stage (hard-coded localhost URLs, missing demo data).
 
 ## Output format

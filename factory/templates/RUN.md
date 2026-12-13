@@ -3,6 +3,7 @@
 _Written by the foreman when the team describes an idea. The factory's state: any session can resume from here._
 
 **Idea:** –
+**Demo data:** synthetic by default · public dataset search off unless explicitly requested for this task
 **Stage:** not started
 **Waiting for:** –
 **Branch:** –

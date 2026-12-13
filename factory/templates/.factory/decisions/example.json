@@ -1,8 +1,8 @@
 {
   "model": "typesafe/jev-1.13",
   "state": {
-    "invoice": { "number": "ABC2026000123", "supplier": "Demir Çelik A.Ş.", "date": "2026-12-10", "amount_try": 48750.00, "description": "Pres-3 kalıp bakımı ve yedek parça" },
-    "supplier_history": { "invoices_last_12_months": 14, "median_amount_try": 12400.00, "last_invoice": { "number": "ABC2026000119", "amount_try": 48750.00, "date": "2026-12-03" } }
+    "invoice": { "number": "ABC2026000123", "supplier": "Ironwood Steel", "date": "2026-12-10", "amount_usd": 1850.00, "description": "Press 3 die maintenance and spare parts" },
+    "supplier_history": { "invoices_last_12_months": 14, "median_amount_usd": 690.00, "last_invoice": { "number": "ABC2026000119", "amount_usd": 1850.00, "date": "2026-12-03" } }
   },
   "questions": {
     "duplicate": {

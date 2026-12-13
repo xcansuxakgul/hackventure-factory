@@ -66,7 +66,7 @@ Answers come back under your own question names: `answers.<name>`. The response 
 
 | Feature | Question(s) |
 |---|---|
-| Invoice check (e-fatura) | `noul` duplicate? · `noul` amount unusual for this supplier? · `choice` expense category |
+| Invoice check | `noul` duplicate? · `noul` amount unusual for this supplier? · `choice` expense category |
 | Payment approval queue | `score` risk `["low","medium","high"]` · `noul` needs a second approver? |
 | Bank reconciliation | `choice` match type `{exact, partial, fee, unknown}` for an unmatched line |
 | Maintenance tickets | `choice` route `{mechanical, electrical, quality, other}` · `score` urgency |
